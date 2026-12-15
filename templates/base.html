@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Planner</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
+<body><header><div class="brand"><div class="logo">₹</div><div><b>Pocket Planner</b><small>My little money manager</small></div></div>
+<nav><a href="{{ url_for('home') }}">Dashboard</a><a href="{{ url_for('add') }}">Add Record</a><a href="{{ url_for('export') }}">Export All</a></nav></header>
+<main>{% with messages=get_flashed_messages(with_categories=true) %}{% for kind,msg in messages %}<div class="message {{ kind }}">{{ msg }}</div>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}</main><footer>Made as a BCA 2nd Year Python project · Pocket Planner</footer></body></html>

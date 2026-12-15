@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block content %}
+<div class="form-wrap"><a href="{{ url_for('home') }}">← Back to dashboard</a><section class="card form-card">
+<h2>{{ heading }}</h2><p class="muted">Add money received or money spent.</p>
+<form method="post">
+<label>Record type</label><select name="kind" id="kind" onchange="updateCategories()">
+<option value="Expense" {% if item and item.kind=='Expense' %}selected{% endif %}>Expense (money spent)</option>
+<option value="Income" {% if item and item.kind=='Income' %}selected{% endif %}>Income (money received)</option></select>
+<label>Title</label><input name="title" required placeholder="e.g. Lunch or pocket money" value="{{ item.title if item else '' }}">
+<label>Amount (₹)</label><input type="number" name="amount" min=".01" step=".01" required value="{{ item.amount if item else '' }}">
+<label>Category</label><select name="category" id="category">
+{% for c in expenses %}<option data-kind="Expense" value="{{ c }}" {% if item and item.category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+{% for c in incomes %}<option data-kind="Income" value="{{ c }}" {% if item and item.category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+</select>
+<label>Date</label><input type="date" name="tx_date" required value="{{ item.tx_date if item else today }}">
+<label>Notes (optional)</label><textarea name="notes" rows="3">{{ item.notes if item else '' }}</textarea>
+<button class="btn wide">{{ 'Update Record' if item else 'Save Record' }}</button>
+</form></section></div>
+<script>
+function updateCategories(){
+ const type=document.getElementById('kind').value, select=document.getElementById('category');
+ for(const option of select.options){option.hidden=option.dataset.kind!==type;}
+ if(select.selectedOptions.length && select.selectedOptions[0].hidden){
+  for(let i=0;i<select.options.length;i++){if(!select.options[i].hidden){select.selectedIndex=i;break;}}
+ }
+}
+updateCategories();
+</script>{% endblock %}

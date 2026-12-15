@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="heading">
+ <div><h2>My Dashboard</h2><p class="muted">A quick check on your money this month.</p></div>
+ <a class="btn" href="{{ url_for('add') }}">+ Add Record</a>
+</div>
+<form class="month" method="get">
+ <label>Month</label><input type="month" name="month" value="{{ month }}">
+ <button class="btn light">View Month</button>
+ <a class="btn light" href="{{ url_for('export',month=month) }}">Download Month CSV</a>
+</form>
+<div class="stats">
+ <div class="card"><small>Money received</small><h2 class="green">₹{{ "%.2f"|format(income) }}</h2></div>
+ <div class="card"><small>Money spent</small><h2>₹{{ "%.2f"|format(spent) }}</h2></div>
+ <div class="card"><small>Monthly balance</small><h2 class="{{ 'red' if balance < 0 else 'green' }}">₹{{ "%.2f"|format(balance) }}</h2></div>
+ <div class="card"><small>Spending limit</small><h2>₹{{ "%.2f"|format(budget) }}</h2></div>
+</div>
+<div class="notice">
+ {% if spent > budget %}<b>Budget alert:</b> You crossed your spending limit by ₹{{ "%.2f"|format(spent-budget) }}.
+ {% else %}<b>Budget check:</b> ₹{{ "%.2f"|format(budget-spent) }} left in your spending limit.{% endif %}
+ &nbsp; Monthly savings goal: ₹{{ "%.2f"|format(goal) }}
+</div>
+<div class="columns">
+ <section class="card">
+  <div class="row"><h3>Transactions</h3><small>{{ records|length }} shown</small></div>
+  <form class="filters" method="get">
+   <input type="hidden" name="month" value="{{ month }}">
+   <input name="search" placeholder="Search title or notes" value="{{ search }}">
+   <select name="kind"><option value="">All types</option><option value="Expense" {% if kind=='Expense' %}selected{% endif %}>Expenses</option><option value="Income" {% if kind=='Income' %}selected{% endif %}>Income</option></select>
+   <select name="category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c }}" {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+   <button class="btn light">Filter</button><a href="{{ url_for('home',month=month) }}">Clear</a>
+  </form>
+  {% if records %}
+  <div class="scroll"><table><tr><th>Date</th><th>Details</th><th>Type</th><th>Amount</th><th>Actions</th></tr>
+  {% for r in records %}<tr>
+   <td>{{ r.tx_date }}</td><td><b>{{ r.title }}</b><small class="sub">{{ r.category }}{% if r.notes %} · {{ r.notes }}{% endif %}</small></td>
+   <td><span class="pill {{ r.kind|lower }}">{{ r.kind }}</span></td>
+   <td><b>₹{{ "%.2f"|format(r.amount) }}</b></td>
+   <td><a href="{{ url_for('edit',item_id=r.id) }}">Edit</a>
+    <form class="inline" method="post" action="{{ url_for('delete',item_id=r.id) }}" onsubmit="return confirm('Delete this record?')"><button class="delete">Delete</button></form>
+   </td>
+  </tr>{% endfor %}</table></div>
+  {% else %}<div class="empty"><div>🧾</div><b>Nothing to show yet</b><p>Try another filter or add your first record.</p><a class="btn light" href="{{ url_for('add') }}">Add a record</a></div>{% endif %}
+ </section>
+ <aside>
+  <div class="card"><h3>Spending chart</h3><small class="muted">Expenses by category</small><img class="chart" src="{{ url_for('static',filename='chart.png') }}?v={{ spent }}" alt="Expense chart"></div>
+  <div class="card"><h3>Category breakdown</h3>
+   {% for x in summary %}<div class="breakdown"><span>{{ x.category }}</span><b>₹{{ "%.2f"|format(x.total) }}</b></div>{% else %}<small class="muted">Add expenses to see the breakdown.</small>{% endfor %}
+  </div>
+  <div class="card"><h3>My money targets</h3><form method="post" action="{{ url_for('targets') }}">
+   <label>Monthly spending limit (₹)</label><input type="number" min="1" step=".01" name="budget" value="{{ budget }}" required>
+   <label>Monthly savings goal (₹)</label><input type="number" min="0" step=".01" name="goal" value="{{ goal }}" required>
+   <button class="btn light wide">Save Targets</button>
+  </form></div>
+ </aside>
+</div>
+{% endblock %}

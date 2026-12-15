@@ -1,0 +1,23 @@
+PROJECT TITLE: POCKET PLANNER - INCOME AND EXPENSE TRACKER
+
+OBJECTIVE:
+To help a user record income and expenses, check monthly balance and understand spending habits.
+
+TECHNOLOGIES:
+Python, Flask, SQLite, Pandas, Matplotlib, HTML and CSS.
+
+MODULES:
+1. Dashboard - monthly income, expenses, balance and spending limit.
+2. Transaction Management - add, edit and delete records.
+3. Search and Filter - search title/notes and filter by month, category or type.
+4. Budget and Savings - set a spending limit and savings goal.
+5. Reports - category summary and Matplotlib pie chart.
+6. CSV Export - download monthly or complete records.
+
+DATABASE:
+SQLite is used with transactions and settings tables.
+
+WORKING:
+The user enters information through an HTML form. Flask receives it and stores it in SQLite. The dashboard reads the records and calculates totals. Pandas prepares tabular data and CSV exports. Matplotlib creates the category chart.
+
+Designed as a simple BCA second-year educational project.
